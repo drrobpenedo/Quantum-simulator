@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Reality Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    body {
+        font-family: 'Courier New', monospace;
+        background: linear-gradient(135deg, #0a0a0a, #1a1a2e, #16213e);
+        color: #00ffff;
+        overflow-x: hidden;
+        min-height: 100vh;
+    }
+    
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    h1 {
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        text-shadow: 0 0 20px #00ffff;
+        animation: glow 2s ease-in-out infinite alternate;
+    }
+    
+    @keyframes glow {
+        from { text-shadow: 0 0 20px #00ffff; }
+        to { text-shadow: 0 0 30px #00ffff, 0 0 40px #0099ff; }
+    }
+    
+    .subtitle {
+        text-align: center;
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+        color: #88ccff;
+    }
+    
+    .simulation-area {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .quantum-box {
+        background: rgba(0, 255, 255, 0.1);
+        border: 2px solid #00ffff;
+        border-radius: 15px;
+        padding: 20px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+    }
+    
+    .quantum-box h3 {
+        margin-bottom: 15px;
+        color: #00ffff;
+        text-align: center;
+    }
+    
+    #waveCanvas, #particleCanvas {
+        width: 100%;
+        height: 300px;
+        border: 1px solid #00ffff;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.5);
+    }
+    
+    .controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .control-panel {
+        background: rgba(0, 255, 255, 0.1);
+        border: 1px solid #00ffff;
+        border-radius: 10px;
+        padding: 15px;
+    }
+    
+    .control-panel h4 {
+        margin-bottom: 10px;
+        color: #00ffff;
+    }
+    
+    button {
+        background: linear-gradient(45deg, #00ffff, #0099ff);
+        color: #000;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        margin: 5px;
+        transition: all 0.3s ease;
+    }
+    
+    button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+    }
+    
+    input[type="range"] {
+        width: 100%;
+        margin: 10px 0;
+        accent-color: #00ffff;
+    }
+    
+    .quantum-state {
+        background: rgba(0, 0, 0, 0.7);
+        border: 1px solid #00ffff;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 20px;
+    }
+    
+    .state-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .probability-bar {
+        height: 20px;
+        background: linear-gradient(90deg, #ff0080, #00ffff);
+        border-radius: 10px;
+        margin: 5px 0;
+        overflow: hidden;
+    }
+    
+    .probability-fill {
+        height: 100%;
+        background: rgba(255, 255, 255, 0.8);
+        transition: width 0.5s ease;
+    }
+    
+    .measurement-result {
+        text-align: center;
+        font-size: 1.2rem;
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+    
+    @media (max-width: 768px) {
+        .simulation-area {
+            grid-template-columns: 1fr;
+        }
+        
+        h1 {
+            font-size: 2rem;
+        }
+        
+        .controls {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <h1>⚛️ QUANTUM REALITY SIMULATOR ⚛️</h1>
+        <div class="subtitle">Experience the Strange World of Quantum Mechanics</div>
+
+```
+    <div class="simulation-area">
+        <div class="quantum-box">
+            <h3>Wave Function Visualization</h3>
+            <canvas id="waveCanvas" width="400" height="300"></canvas>
+        </div>
+        
+        <div class="quantum-box">
+            <h3>Particle Detection</h3>
+            <canvas id="particleCanvas" width="400" height="300"></canvas>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <div class="control-panel">
+            <h4>Quantum State Control</h4>
+            <button onclick="createSuperposition()">Create Superposition</button>
+            <button onclick="measureSystem()">Measure System</button>
+            <button onclick="resetSystem()">Reset System</button>
+            <div>
+                <label>Uncertainty: <span id="uncertaintyValue">50%</span></label>
+                <input type="range" id="uncertaintySlider" min="0" max="100" value="50" onchange="updateUncertainty()">
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <h4>Wave Properties</h4>
+            <button onclick="toggleWaveType()">Toggle Wave Type</button>
+            <button onclick="addInterference()">Add Interference</button>
+            <div>
+                <label>Frequency: <span id="frequencyValue">1.0</span></label>
+                <input type="range" id="frequencySlider" min="0.1" max="3" step="0.1" value="1" onchange="updateFrequency()">
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <h4>Quantum Effects</h4>
+            <button onclick="tunnelEffect()">Quantum Tunneling</button>
+            <button onclick="entangleParticles()">Entanglement</button>
+            <button onclick="toggleObserver()">Observer Effect</button>
+        </div>
+    </div>
+    
+    <div class="quantum-state">
+        <h4>System State Information</h4>
+        <div class="state-info">
+            <div>
+                <strong>State:</strong> <span id="currentState">Superposition</span><br>
+                <strong>Measured:</strong> <span id="measurementStatus">No</span><br>
+                <strong>Entangled:</strong> <span id="entanglementStatus">No</span>
+            </div>
+            <div>
+                <strong>Observer Present:</strong> <span id="observerStatus">No</span><br>
+                <strong>Wave Collapsed:</strong> <span id="collapseStatus">No</span><br>
+                <strong>Tunneling:</strong> <span id="tunnelingStatus">No</span>
+            </div>
+        </div>
+        
+        <div>
+            <strong>Probability Distribution:</strong>
+            <div>Position A: <div class="probability-bar"><div class="probability-fill" id="probA" style="width: 50%"></div></div></div>
+            <div>Position B: <div class="probability-bar"><div class="probability-fill" id="probB" style="width: 50%"></div></div></div>
+        </div>
+        
+        <div class="measurement-result" id="measurementResult">
+            System in quantum superposition - all possibilities exist simultaneously
+        </div>
+    </div>
+</div>
+
+<script>
+    // Canvas setup
+    const waveCanvas = document.getElementById('waveCanvas');
+    const particleCanvas = document.getElementById('particleCanvas');
+    const waveCtx = waveCanvas.getContext('2d');
+    const particleCtx = particleCanvas.getContext('2d');
+    
+    // Quantum system state
+    let quantumState = {
+        inSuperposition: true,
+        measured: false,
+        entangled: false,
+        observerPresent: false,
+        waveCollapsed: false,
+        tunneling: false,
+        uncertainty: 50,
+        frequency: 1.0,
+        waveType: 'sine',
+        interferenceActive: false,
+        measurementResult: null,
+        probabilityA: 50,
+        probabilityB: 50,
+        particles: []
+    };
+    
+    let animationTime = 0;
+    let animationId;
+    
+    // Initialize particles
+    for (let i = 0; i < 20; i++) {
+        quantumState.particles.push({
+            x: Math.random() * 400,
+            y: Math.random() * 300,
+            vx: (Math.random() - 0.5) * 2,
+            vy: (Math.random() - 0.5) * 2,
+            phase: Math.random() * Math.PI * 2,
+            opacity: Math.random()
+        });
+    }
+    
+    function animate() {
+        animationTime += 0.05;
+        drawWaveFunction();
+        drawParticles();
+        animationId = requestAnimationFrame(animate);
+    }
+    
+    function drawWaveFunction() {
+        waveCtx.clearRect(0, 0, 400, 300);
+        
+        if (quantumState.waveCollapsed) {
+            // Show collapsed wave function
+            waveCtx.strokeStyle = quantumState.measurementResult === 'A' ? '#ff0080' : '#00ffff';
+            waveCtx.lineWidth = 3;
+            waveCtx.beginPath();
+            const centerY = 150;
+            const centerX = quantumState.measurementResult === 'A' ? 100 : 300;
+            
+            for (let x = 0; x < 400; x++) {
+                const distance = Math.abs(x - centerX);
+                const amplitude = 50 * Math.exp(-distance / 30);
+                const y = centerY + amplitude * Math.sin((x - centerX) * 0.1 + animationTime);
+                
+                if (x === 0) waveCtx.moveTo(x, y);
+                else waveCtx.lineTo(x, y);
+            }
+            waveCtx.stroke();
+        } else if (quantumState.inSuperposition) {
+            // Show superposition wave
+            waveCtx.strokeStyle = `rgba(0, 255, 255, ${quantumState.observerPresent ? 0.3 : 0.8})`;
+            waveCtx.lineWidth = 2;
+            waveCtx.beginPath();
+            
+            for (let x = 0; x < 400; x++) {
+                let y = 150;
+                
+                if (quantumState.waveType === 'sine') {
+                    y += 30 * Math.sin(x * 0.02 * quantumState.frequency + animationTime);
+                } else {
+                    y += 30 * Math.cos(x * 0.02 * quantumState.frequency + animationTime);
+                }
+                
+                if (quantumState.interferenceActive) {
+                    y += 15 * Math.sin(x * 0.04 * quantumState.frequency + animationTime * 1.5);
+                }
+                
+                if (x === 0) waveCtx.moveTo(x, y);
+                else waveCtx.lineTo(x, y);
+            }
+            waveCtx.stroke();
+            
+            // Show probability clouds
+            waveCtx.fillStyle = 'rgba(255, 0, 128, 0.3)';
+            waveCtx.fillRect(50, 100, 100, 100);
+            waveCtx.fillStyle = 'rgba(0, 255, 255, 0.3)';
+            waveCtx.fillRect(250, 100, 100, 100);
+        }
+        
+        // Draw potential barriers for tunneling
+        if (quantumState.tunneling) {
+            waveCtx.fillStyle = 'rgba(255, 255, 0, 0.5)';
+            waveCtx.fillRect(180, 50, 40, 200);
+        }
+    }
+    
+    function drawParticles() {
+        particleCtx.clearRect(0, 0, 400, 300);
+        
+        quantumState.particles.forEach((particle, index) => {
+            if (quantumState.waveCollapsed && quantumState.measurementResult) {
+                // Particles collapse to measurement position
+                const targetX = quantumState.measurementResult === 'A' ? 100 : 300;
+                particle.x += (targetX - particle.x) * 0.1;
+                particle.y += (150 - particle.y) * 0.1;
+            } else if (quantumState.inSuperposition) {
+                // Particles move in quantum uncertainty
+                particle.x += particle.vx * (quantumState.observerPresent ? 0.5 : 1);
+                particle.y += particle.vy * (quantumState.observerPresent ? 0.5 : 1);
+                particle.phase += 0.1;
+                
+                // Boundary wrapping
+                if (particle.x < 0 || particle.x > 400) particle.vx *= -1;
+                if (particle.y < 0 || particle.y > 300) particle.vy *= -1;
+                particle.x = Math.max(0, Math.min(400, particle.x));
+                particle.y = Math.max(0, Math.min(300, particle.y));
+            }
+            
+            // Draw particle with quantum effects
+            const alpha = quantumState.inSuperposition ? 
+                (0.3 + 0.4 * Math.sin(particle.phase)) * (quantumState.observerPresent ? 0.5 : 1) : 0.8;
+                
+            particleCtx.fillStyle = quantumState.entangled ? 
+                `rgba(255, 0, 255, ${alpha})` : `rgba(0, 255, 255, ${alpha})`;
+                
+            particleCtx.beginPath();
+            particleCtx.arc(particle.x, particle.y, 3, 0, Math.PI * 2);
+            particleCtx.fill();
+            
+            // Entanglement connections
+            if (quantumState.entangled && index < quantumState.particles.length - 1) {
+                const nextParticle = quantumState.particles[index + 1];
+                particleCtx.strokeStyle = `rgba(255, 0, 255, 0.3)`;
+                particleCtx.lineWidth = 1;
+                particleCtx.beginPath();
+                particleCtx.moveTo(particle.x, particle.y);
+                particleCtx.lineTo(nextParticle.x, nextParticle.y);
+                particleCtx.stroke();
+            }
+        });
+    }
+    
+    function updateUI() {
+        document.getElementById('currentState').textContent = 
+            quantumState.inSuperposition ? 'Superposition' : 'Collapsed';
+        document.getElementById('measurementStatus').textContent = 
+            quantumState.measured ? 'Yes' : 'No';
+        document.getElementById('entanglementStatus').textContent = 
+            quantumState.entangled ? 'Yes' : 'No';
+        document.getElementById('observerStatus').textContent = 
+            quantumState.observerPresent ? 'Yes' : 'No';
+        document.getElementById('collapseStatus').textContent = 
+            quantumState.waveCollapsed ? 'Yes' : 'No';
+        document.getElementById('tunnelingStatus').textContent = 
+            quantumState.tunneling ? 'Yes' : 'No';
+            
+        document.getElementById('probA').style.width = quantumState.probabilityA + '%';
+        document.getElementById('probB').style.width = quantumState.probabilityB + '%';
+    }
+    
+    function createSuperposition() {
+        quantumState.inSuperposition = true;
+        quantumState.measured = false;
+        quantumState.waveCollapsed = false;
+        quantumState.measurementResult = null;
+        quantumState.probabilityA = 50;
+        quantumState.probabilityB = 50;
+        
+        document.getElementById('measurementResult').textContent = 
+            'System in quantum superposition - all possibilities exist simultaneously';
+        updateUI();
+    }
+    
+    function measureSystem() {
+        if (!quantumState.inSuperposition) return;
+        
+        quantumState.measured = true;
+        quantumState.waveCollapsed = true;
+        quantumState.inSuperposition = false;
+        
+        // Random measurement outcome based on probabilities
+        quantumState.measurementResult = Math.random() < (quantumState.probabilityA / 100) ? 'A' : 'B';
+        quantumState.probabilityA = quantumState.measurementResult === 'A' ? 100 : 0;
+        quantumState.probabilityB = quantumState.measurementResult === 'B' ? 100 : 0;
+        
+        document.getElementById('measurementResult').textContent = 
+            `Wave function collapsed! Particle measured at position ${quantumState.measurementResult}`;
+        updateUI();
+    }
+    
+    function resetSystem() {
+        quantumState = {
+            inSuperposition: true,
+            measured: false,
+            entangled: false,
+            observerPresent: false,
+            waveCollapsed: false,
+            tunneling: false,
+            uncertainty: 50,
+            frequency: 1.0,
+            waveType: 'sine',
+            interferenceActive: false,
+            measurementResult: null,
+            probabilityA: 50,
+            probabilityB: 50,
+            particles: quantumState.particles
+        };
+        
+        document.getElementById('measurementResult').textContent = 
+            'System reset to quantum superposition';
+        updateUI();
+    }
+    
+    function updateUncertainty() {
+        quantumState.uncertainty = document.getElementById('uncertaintySlider').value;
+        document.getElementById('uncertaintyValue').textContent = quantumState.uncertainty + '%';
+        
+        // Adjust probabilities based on uncertainty
+        const deviation = (quantumState.uncertainty / 100) * 50;
+        quantumState.probabilityA = Math.max(0, Math.min(100, 50 + (Math.random() - 0.5) * deviation));
+        quantumState.probabilityB = 100 - quantumState.probabilityA;
+        updateUI();
+    }
+    
+    function updateFrequency() {
+        quantumState.frequency = parseFloat(document.getElementById('frequencySlider').value);
+        document.getElementById('frequencyValue').textContent = quantumState.frequency.toFixed(1);
+    }
+    
+    function toggleWaveType() {
+        quantumState.waveType = quantumState.waveType === 'sine' ? 'cosine' : 'sine';
+    }
+    
+    function addInterference() {
+        quantumState.interferenceActive = !quantumState.interferenceActive;
+    }
+    
+    function tunnelEffect() {
+        quantumState.tunneling = !quantumState.tunneling;
+        updateUI();
+    }
+    
+    function entangleParticles() {
+        quantumState.entangled = !quantumState.entangled;
+        updateUI();
+    }
+    
+    function toggleObserver() {
+        quantumState.observerPresent = !quantumState.observerPresent;
+        updateUI();
+    }
+    
+    // Start the simulation
+    animate();
+    updateUI();
+</script>
+```
+
+</body>
+</html>
